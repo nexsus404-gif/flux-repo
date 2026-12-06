@@ -18,5 +18,5 @@ make -j"$JOBS"
 
 [install]
 script = """
-make PREFIX=/usr DESTDIR="$DESTDIR" install
+make PREFIX="$DESTDIR/usr" MANDIR="$DESTDIR/usr/share/man" install
 """
