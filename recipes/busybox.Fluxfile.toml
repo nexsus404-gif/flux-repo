@@ -1,0 +1,28 @@
+[package]
+name = "busybox"
+version = "1.36.1"
+release = 1
+arch = "x86_64"
+summary = "BusyBox userland utilities"
+description = "BusyBox built from the official source archive with BLAKE3-verified source fetch."
+license = "GPL-2.0-only"
+provides = ["coreutils"]
+
+[source]
+url = "https://busybox.net/downloads/busybox-1.36.1.tar.bz2"
+blake3 = "dfdfc1b9aa41d5134e087d904c0a5f6958825f0e94db1d2cb5ea93088247c886"
+
+[build]
+script = """
+make defconfig
+# Build static binary for portability in minimal environments.
+sed -i 's/^# CONFIG_STATIC is not set/CONFIG_STATIC=y/' .config || true
+sed -i 's/^CONFIG_TC=y/# CONFIG_TC is not set/' .config || true
+yes "" | make oldconfig >/dev/null || true
+make -j"$JOBS"
+"""
+
+[install]
+script = """
+make CONFIG_PREFIX="$DESTDIR" install
+"""

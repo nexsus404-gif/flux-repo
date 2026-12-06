@@ -1,0 +1,94 @@
+name: repo-ci
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: flux-repo-pages
+  cancel-in-progress: false
+
+jobs:
+  build-index-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential make tar xz-utils zstd bzip2 curl
+
+      - name: Download flux CLI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p tools
+          curl -fsSL -L -H "Authorization: Bearer ${GH_TOKEN}" \
+            -o tools/flux.deb \
+            https://github.com/nexsus404-gif/flux/releases/download/v0.1.0/flux_0.1.0_amd64.deb
+          sudo dpkg -i tools/flux.deb || sudo apt-get -f install -y
+          flux --version
+
+      - name: Build packages
+        run: |
+          mkdir -p dist
+          shopt -s nullglob
+          for recipe in recipes/*.Fluxfile.toml; do
+            echo "==> building $recipe"
+            flux build "$recipe" --out-dir dist
+          done
+          ls -lh dist
+
+      - name: Generate signed index
+        env:
+          FLUX_MASTER_KEY: ${{ secrets.FLUX_MASTER_KEY }}
+        run: |
+          test -n "$FLUX_MASTER_KEY" || (echo "FLUX_MASTER_KEY secret is missing" >&2; exit 1)
+          umask 077
+          printf '%s' "$FLUX_MASTER_KEY" > master.key
+          flux index dist --sign-key master.key
+          rm -f master.key
+          cp trusted.pub dist/trusted.pub
+          cp mirrorlist dist/mirrorlist
+          ls -lh dist
+
+      - name: Publish packages to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="packages-latest"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" dist/*.flux --clobber
+          else
+            gh release create "$tag" dist/*.flux --title "flux packages (latest)" --notes "Automated flux package repository artifacts."
+          fi
+
+      - name: Prepare Pages artifact
+        run: |
+          mkdir -p public
+          cp dist/INDEX.toml dist/INDEX.toml.sig dist/trusted.pub dist/mirrorlist public/
+          cp dist/*.flux public/
+          ls -lh public
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - name: Deploy Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
