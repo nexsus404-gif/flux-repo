@@ -1,0 +1,22 @@
+[package]
+name = "tree"
+version = "2.1.3"
+release = 1
+arch = "x86_64"
+summary = "Directory tree listing utility"
+description = "Tree lists directory contents in a tree-like format."
+license = "GPL-2.0-or-later"
+
+[source]
+url = "https://oldmanprogrammer.net/source/tree/tree-2.1.3.tgz"
+blake3 = "c6da7d6cee42b67c157629014f0ce733e85215fc045e1fed6da54de0da56db79"
+
+[build]
+script = """
+make -j"$JOBS"
+"""
+
+[install]
+script = """
+make PREFIX=/usr DESTDIR="$DESTDIR" install
+"""

@@ -1,0 +1,23 @@
+[package]
+name = "nano"
+version = "8.2"
+release = 1
+arch = "x86_64"
+summary = "GNU nano text editor"
+description = "Small and friendly console text editor."
+license = "GPL-3.0-or-later"
+
+[source]
+url = "https://www.nano-editor.org/dist/v8/nano-8.2.tar.xz"
+blake3 = "ac3d5ef989cfde434581fc7e23c38c2987e964145189cbd585ee080e4c61f904"
+
+[build]
+script = """
+./configure --prefix=/usr --sysconfdir=/etc --enable-utf8 --disable-libmagic
+make -j"$JOBS"
+"""
+
+[install]
+script = """
+make DESTDIR="$DESTDIR" install
+"""

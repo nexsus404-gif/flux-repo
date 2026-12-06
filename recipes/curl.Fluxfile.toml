@@ -1,0 +1,37 @@
+[package]
+name = "curl"
+version = "8.10.1"
+release = 1
+arch = "x86_64"
+summary = "Command line HTTP client"
+description = "curl built with a minimal dependency set for the flux repository."
+license = "curl"
+
+[source]
+url = "https://curl.se/download/curl-8.10.1.tar.xz"
+blake3 = "897e5ef8ba9a60a20996f51dcd5a0355c9786ff9b030bc5645ea6531d8415c2a"
+
+[build]
+script = """
+./configure \
+  --prefix=/usr \
+  --sysconfdir=/etc \
+  --without-ssl \
+  --with-openssl=no \
+  --without-libpsl \
+  --without-zstd \
+  --without-brotli \
+  --without-libidn2 \
+  --without-nghttp2 \
+  --disable-ldap \
+  --disable-ldaps \
+  --disable-shared \
+  --enable-static \
+  --disable-manual
+make -j"$JOBS"
+"""
+
+[install]
+script = """
+make DESTDIR="$DESTDIR" install
+"""

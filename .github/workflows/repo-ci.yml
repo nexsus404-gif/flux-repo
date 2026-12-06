@@ -27,7 +27,7 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential make tar xz-utils zstd bzip2 curl
+          sudo apt-get install -y build-essential make gcc pkg-config tar xz-utils zstd bzip2 gzip curl libncurses-dev
 
       - name: Download flux CLI
         env:

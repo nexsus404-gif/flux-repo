@@ -1,0 +1,22 @@
+[package]
+name = "neko-fetch"
+version = "1.0.0"
+release = 1
+arch = "x86_64"
+summary = "Neko Linux system fetch utility"
+description = "Lightweight system information utility for Neko Linux with ASCII cat art."
+license = "MIT"
+
+[source]
+url = "file://./sources/neko-fetch-1.0.tar.gz"
+blake3 = "4682ee9515ce9c0ffdccab6b978ecb5158765d73f87f92b6bf12fa02f7c3bef3"
+
+[build]
+script = """
+true
+"""
+
+[install]
+script = """
+make DESTDIR="$DESTDIR" PREFIX=/usr install
+"""
