@@ -36,7 +36,7 @@ jobs:
           mkdir -p tools
           curl -fsSL -L -H "Authorization: Bearer ${GH_TOKEN}" \
             -o tools/flux.deb \
-            https://github.com/nexsus404-gif/flux/releases/download/v0.1.0/flux_0.1.0_amd64.deb
+            https://github.com/nexsus404-gif/flux/releases/download/v0.2.0/flux_0.2.0_amd64.deb
           sudo dpkg -i tools/flux.deb || sudo apt-get -f install -y
           flux --version
 

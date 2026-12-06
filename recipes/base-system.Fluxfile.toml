@@ -1,0 +1,23 @@
+[package]
+name = "base-system"
+version = "1.0.0"
+release = 1
+arch = "x86_64"
+summary = "ZonexOS base system meta-package"
+description = "Meta-package that installs the base ZonexOS userland set via flux dependencies."
+license = "MIT"
+deps = ["busybox", "curl", "nano", "neko-fetch", "tree", "zonex-hello"]
+post_install = """
+set -eu
+mkdir -p "$ROOT/bin" "$ROOT/usr/bin" "$ROOT/etc"
+if [ -x "$ROOT/usr/bin/busybox" ]; then
+  "$ROOT/usr/bin/busybox" --install -s "$ROOT/usr/bin" 2>/dev/null || true
+  "$ROOT/usr/bin/busybox" --install -s "$ROOT/bin" 2>/dev/null || true
+fi
+ln -sf /usr/bin/neko-fetch "$ROOT/usr/bin/neko" 2>/dev/null || true
+"""
+
+[build]
+script = "true"
+[install]
+script = "true"
